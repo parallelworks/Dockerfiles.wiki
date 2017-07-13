@@ -171,11 +171,11 @@ Welcome to the Dockerfiles wiki!
 	- Use *one* =RUN= to prepare, configure, make, install and cleanup.
 	  This avoids making several docker layers.
 	- Cleanup with: =apt-get remove --purge -y $BUILD_PACKAGES $(apt-mark showauto) && rm -rf /var/lib/apt/lists/*=
-	- I looked at this file as an example:
-	  [[file:~/Dropbox/program/docker/openFoam4/Dockerfile.example][file:~/Dropbox/program/docker/openFoam4/Dockerfile.example]]
+
 *** Using the RUN instruction in a Dockerfile with 'source' does not work
 	Replace =source= with =.=
-** Footnotes 
 
+** Footnotes 
 [fn:1] https://docs.docker.com/get-started/part2/#recap-and-cheat-sheet-optional
+
 [fn:2] https://stackoverflow.com/questions/26504846/copy-directory-to-other-directory-at-docker-using-add-command
