@@ -1,0 +1,80 @@
+The purpose of this document is to show the step by step process of creating a docker container and running your applications in it.
+
+# Blender
+
+In this example we will run the bash script &quot;genAnimationElbow3D.sh&quot; inside a docker container. The documentation associated with this script along with the files and directories required by it can be downloaded from [https://github.com/parallelworks/blender](https://github.com/parallelworks/blender). If blender is properly installed on your local machine you should be able to run genAnimationElbow3D.sh on the terminal of your local machine by typing &quot;./genAnimationElbow3D.sh&quot; in the command line. In addition to blender, the code also runs some basic Linux commands, which can be found in any Ubuntu distribution, and the &quot;convert&quot; command, which is not as common.
+
+
+Therefore, we will start a docker container from an Ubuntu 14.04 version by running the command &quot;docker run -it -v \`pwd\`:/scratch -w /scratch ubuntu:14.04&quot;, where:
+
+- &quot;-it&quot; will open the container in interactive mode. This means you will have access to a terminal inside the container and will be able to make changes to it once at a time.
+- &quot;-v \`pwd\`:/scratch &quot; will mount the current directory in your local machine into a new directory under the path &quot;/scratch&quot; in the docker container. This means that both your local machine and the container have access to this directory and that any changes made to it or its child directories within either of them will also show up in the other. However, the &quot;/scratch&quot; directory will disappear from the container after exiting from it (by using command &quot;exit&quot;).
+- &quot;-w /scratch &quot; will set the working directory inside the container to the mounted directory.
+- &quot;ubuntu:14:04&quot; will open a container with basic Ubuntu:14:04 installed in it.
+
+Doing this will change the path in your terminal from your local machine to the docker container such that the path should start with a string that is similar to &quot;root@c5e4635b6ed9:&quot;, where the number following the @ symbol is the new container&#39;s id number. The container will be empty except for the Ubuntu:14.04 basic directories, the mounted current directory and its child directories, as you may check by exploring around and typing &quot;ls&quot;. Note that the mounted directory and its child directories are being shared by the docker container and your local machine. Therefore, any changes made to them will show up in both places. However, you currently won&#39;t be able to execute the command &quot;./genAnimationElbow3D.sh&quot; inside the container. Trying so will trigger the error messages shown below. Furthermore, you can use the command &quot;which blender&quot; and &quot;which convert&quot;, which provides the path to an installed application, and check that they are not currently installed in the docker container.
+
+**1. Prepare container**
+
+Therefore, the first step is to install these applications in the container as you would do, and probably have done, in your local machine by typing the commands &quot;apt-get update&quot;, &quot;apt-get install blender -y&quot; and &quot;apt-get install ImageMagick -y&quot; (this last one will install the convert command). Now, you should be able to run the &quot;./genAnimationElbow3D.sh&quot; command inside the container. Note that its output will show up in the corresponding shared child directory &quot;/blendedFiles/elbow3D&quot; in both the container and your local machine.
+
+**2. Make an image of the container**
+
+Now that the container is ready, we will make an image of it. Open a new terminal in your local machine, without closing the docker terminal, and type the command &quot;docker ps&quot;, which displays info about the ongoing docker processes in this machine. The recently created process should appear along with its CONTAINER ID number, as shown below.
+
+Then, type &quot;docker commit containerID imageName&quot;, where containerID should be replaced by the actual number and imageName by the desired name for this image. In the tutorial, &quot;containerID&quot; is replaced by &quot;c5e4635b6ed9&quot; and the chosen &quot;imageName&quot; is &quot;ubuntu-with-blender&quot;.
+
+**3. Tag the image:**
+
+The next step will be to tag this image. Before tagging the image you will need access to a docker account in [https://hub.docker.com/](https://hub.docker.com/). Once you have access to this account, you will type the command &quot;docker tag imageName userName/repositoryName:tagName&quot;, where imageName, userName, repositoryName and tagName should be respectively replaced by &quot;ubuntu-with-blender&quot;, your user name in [https://hub.docker.com/](https://hub.docker.com/) and the chosen repository and tag names. For example, I used &quot;docker tag ubuntu-with-blender avidalto/blender:tutorial&quot;.
+
+**4. Publish the image:**
+
+After doing this step, you are ready to publish the image on your [https://hub.docker.com/](https://hub.docker.com/) account by typing the command &quot;docker push userName/repositoryName:tagName&quot;. For example, I used &quot;docker push avidalto/blender:tutorial&quot;. Once your image is uploaded, you will be able to access it from your docker hub account.
+
+**5. Pull and run the image from the remote repository:**
+
+At this point, you should be able to download the entire repository with the &quot;genAnimationElbow3D.sh&quot; script from [https://github.com/parallelworks/blender](https://github.com/parallelworks/blender), &quot;cd&quot; inside it and run this script inside your docker container from any machine without having to install anything. In this tutorial we will cover two ways of doing this.
+
+First, you may open the container, in a similar way as you already did when you were preparing it, by running the command&quot; &quot;docker run -it -v \`pwd\`:/scratch -w /scratch userName/repositoryName:tagName&quot;, for example, &quot;docker run -it -v \`pwd\`:/scratch -w /scratch avidalto/blender:tutorial&quot;. Doing this will again map your current directory to a new directory named &quot;/scratch&quot; inside the container (&quot;-v \`pwd\`:/scratch&quot;) and open a terminal in directory &quot;/scratch&quot; (&quot;-w /scratch&quot;). Therefore, you can now run the command &quot;./genAnimationElbow3D.sh&quot; and then exit the container by typing &quot;exit&quot;. Remember that any changes made to the shared directory or its child directories will remain in your local machine after exiting the container. However, the &quot;/scratch&quot; directory will disappear from the container after exiting from it.
+
+Another option is to run the following command &quot;docker run --rm -i -v \`pwd\`:/scratch -w /scratch -u$(id -u):$(id -g) avidalto/blender:tutorial /bin/bash genAnimationElbow3D.sh 1&gt;&gt;sout.txt 2&gt;&gt;serr.txt&quot;, again replacing &quot;avidalto/blender:tutorial&quot; by your &quot;userName/repositoryName:tagName&quot;. This command will run &quot;/bin/bash genAnimationElbow3D.sh&quot; in the &quot;/scratch&quot; directory within the container and without opening a terminal inside it. Also, the standard output and error will be dumped into files &quot;sout.txt&quot; and &quot;serr.txt&quot;, respectively. Finally, option &quot;-u$(id -u):$(id -g)&quot; will map your local user into the container preventing you from running commands with root privileges.
+
+# CalculiX and Unical
+
+The following explanation assumes that the reader is familiar with the steps presented in the Blender docker example. In this example we will dockerize CalculiX and Unical in the beadOnPlate workflow [https://github.com/parallelworks/welding](https://github.com/parallelworks/welding). CalculiX is FEA tool and Unical is a mesh converter from Salome to CalculiX. In this case we will follow a different approach to the one presented in the blender example. Instead of installing CalculiX from scratch, we will move the built CalculiX code from the local machine into the container.  This example also shows how to modify the scripts to run the necessary commands inside the docker container. The parts of the scripts that we need to modify are shown below. Note that we have defined the environmental variable embeddedDocker. If embeddedDocker is true (green) the commands are run inside the container, otherwise (blue), the commands are run locally.
+
+The script &quot;compileCcx3.sh&quot; requires the file &quot;ccx-212-patch.tgz&quot; that contains the built CalculiX code. In the local machine this file is located in the &quot;/lib&quot; directory and is copied from there into the &quot;utils&quot; directory of the workflow, where it is unzipped. Similarly, in the dockerized version the file is being copied from the &quot;/lib&quot; directory in the container. Therefore, in this example you will see how to move file &quot;ccx-212-patch.tgz&quot; into such location within the container.  Then, CalculiX is compiled in this script using the command &quot;make&quot;. The &quot;runUnical.sh&quot; script first converts the mesh from Salome to CalculiX format and then runs the preprocessing tool cgx by executing the binary files &quot;unical&quot; and &quot;cgx\_2.12&quot;, respectively. In the local machine the path to these files is added to the PATH environmental variable. On the other hand, we will copy these files to the &quot;/bin&quot; directory of the docker container, thus, their location will be included by default in the PATH variable. Finally, the compiled CalculiX is run in script &quot;runSim.sh&quot;. Note that in addition to copying these file into the container we will need to install the various libraries required for compiling and running CalculiX into the basic version of Ubuntu:14.04 that comes with the container.
+
+**1. Prepare container**
+
+In this example we will show how to create the container all at once, however, you can create it step by step as long as you commit and push all the changes before exiting the container. First, copy the required files (ccx-212-patch.tgz, unical and cgx\_2.12) into a common directory and move into it. Then, start a container with Ubuntu:14.04 by typing the command &quot;docker run -it -v \`pwd\`:/scratch -w /scratch ubuntu:14.04&quot;. Now, copy the &quot;unical&quot; and &quot;cgx\_2.12&quot; file into the &quot;/bin&quot; directory of the container with the command &quot;cp unical cgx\_2.12 /bin&quot;. This way, the files will be present by default in the $PATH within the container. Similarly, copy &quot;ccx-212-patch.tgz&quot; into the &quot;/lib&quot; directory by typing &quot;cp  ccx-212-patch.tgz /bin&quot;. Remember to commit and push this image before exiting the container in order to save the files in it!
+
+Before being able to execute the binary files or run the command make you will need to install various required libraries. In order to do so, run the following commands:
+
+- apt-get update
+- apt-get install gfortran -y
+- apt-get install make -y
+- apt-get install gcc-4.4 -y
+- apt-get install libcnf-dev -y
+- apt-get install f2c -y
+- apt-get install liblapack3gf -y
+- apt-get install liblapack-dev -y
+- apt-get install libexodusii-dev -y
+- apt-get install libgl1-mesa-dev libglu1-mesa-dev libxi-dev libxmu-dev -y
+
+Once the libraries are installed, steps 2, 3 and 4 are the same as in the blender docker example. The commands used for these steps in the tutorial are summarized below. Remember to replace the actual container ID number, docker hub user account, image name, repository name and tag name.
+
+- docker commit de21f165d3a5 ubuntu-with-calculix
+- docker tag ubuntu-with-calculix avidalto/calculix:tutorial
+- docker push avidalto/calculix:tutorial
+
+**5. Pull and run the image from the remote repository:**
+
+The last step will be to modify scripts as shown in green above. Unlike the blender docker example, we won&#39;t be using bash scripts to run the commands (cp, make, unical …), thus, we don&#39;t need to use the command &quot;/bin/bash&quot; after &quot;avidalto/calculix:tutorial&quot;. Instead, we will be running commands in two different ways. The commands &quot;cp&quot;, &quot;make&quot;, &quot;unical&quot; and &quot;cgx-2.12&quot; are being run by typing their names directly, since their executable binary files are located in the &quot;/bin&quot; or &quot;/usr/bin&quot; directories of the container, which are by default included in the PATH. However, CalculiX needs to be compiled for each case so the resulting binary file is run from its directory. In this case its directory is also the current directory (cd $exeDict) so we provide the path to the executable file by typing &quot;./$ccxBinName&quot;. Note that the name of the command is stored in variable &quot;$ccxBinName&quot; and preceded by &quot;./&quot;, which is required to execute files located in the current directory and not in the PATH.
+
+Finally, note that in the compileCcx3.sh script we are mapping the entire directory &quot;$extractDir/ccx-212-patch/&quot; in our local machine into the &quot;/scratch&quot; directory in the container, as specified in option &quot;-v \`pwd\`:/scratch&quot;. However, we choose its child directory &quot;$extractDir/ccx-212-patch/src&quot; as our working directory, as specified in option &quot;-w /scratch/src&quot;. The reason for doing this is that the &quot;make&quot; command must run from inside the &quot;/src&quot; directory but requires its parent directory &quot;$extractDir/ccx-212-patch&quot; to do so.
+
+**6. Swift configuration:**
+
+In order to run these scripts as part of a swift workflow you might need to make some changes the &quot;.conf&quot; file. You need to make sure that swift is running the jobs in a directory that contains the actual files, instead of links to these files. Otherwise, only the links will be mapped into the container were these will not be pointing to the required input files. Therefore, you will have to add the following line to the &quot;.conf&quot; file:  scratch: &quot;/home/avidalto/welding/jobs&quot;. The scratch option will guarantee that the input files are copied to the specified absolute path and run the jobs in this directory. Finally, you can also use the &quot;.conf&quot; file to define the environmental variables, as shown in the lines below. In this example, these variables are: embeddedDocker, UNICALPATH and CGXPATH.
