@@ -15,6 +15,8 @@ Therefore, we will start a docker container from an Ubuntu 14.04 version by runn
 
 Doing this will change the path in your terminal from your local machine to the docker container such that the path should start with a string that is similar to &quot;root@c5e4635b6ed9:&quot;, where the number following the @ symbol is the new container&#39;s id number. The container will be empty except for the Ubuntu:14.04 basic directories, the mounted current directory and its child directories, as you may check by exploring around and typing &quot;ls&quot;. Note that the mounted directory and its child directories are being shared by the docker container and your local machine. Therefore, any changes made to them will show up in both places. However, you currently won&#39;t be able to execute the command &quot;./genAnimationElbow3D.sh&quot; inside the container. Trying so will trigger the error messages shown below. Furthermore, you can use the command &quot;which blender&quot; and &quot;which convert&quot;, which provides the path to an installed application, and check that they are not currently installed in the docker container.
 
+image::https://github.com/parallelworks/Dockerfiles/blob/master/Table2.png[Table2]
+
 **1. Prepare container**
 
 Therefore, the first step is to install these applications in the container as you would do, and probably have done, in your local machine by typing the commands &quot;apt-get update&quot;, &quot;apt-get install blender -y&quot; and &quot;apt-get install ImageMagick -y&quot; (this last one will install the convert command). Now, you should be able to run the &quot;./genAnimationElbow3D.sh&quot; command inside the container. Note that its output will show up in the corresponding shared child directory &quot;/blendedFiles/elbow3D&quot; in both the container and your local machine.
@@ -22,6 +24,8 @@ Therefore, the first step is to install these applications in the container as y
 **2. Make an image of the container**
 
 Now that the container is ready, we will make an image of it. Open a new terminal in your local machine, without closing the docker terminal, and type the command &quot;docker ps&quot;, which displays info about the ongoing docker processes in this machine. The recently created process should appear along with its CONTAINER ID number, as shown below.
+
+image::https://github.com/parallelworks/Dockerfiles/blob/master/Table3.png[Table3]
 
 Then, type &quot;docker commit containerID imageName&quot;, where containerID should be replaced by the actual number and imageName by the desired name for this image. In the tutorial, &quot;containerID&quot; is replaced by &quot;c5e4635b6ed9&quot; and the chosen &quot;imageName&quot; is &quot;ubuntu-with-blender&quot;.
 
@@ -46,6 +50,8 @@ Another option is to run the following command &quot;docker run --rm -i -v \`pwd
 The following explanation assumes that the reader is familiar with the steps presented in the Blender docker example. In this example we will dockerize CalculiX and Unical in the beadOnPlate workflow [https://github.com/parallelworks/welding](https://github.com/parallelworks/welding). CalculiX is FEA tool and Unical is a mesh converter from Salome to CalculiX. In this case we will follow a different approach to the one presented in the blender example. Instead of installing CalculiX from scratch, we will move the built CalculiX code from the local machine into the container.  This example also shows how to modify the scripts to run the necessary commands inside the docker container. The parts of the scripts that we need to modify are shown below. Note that we have defined the environmental variable embeddedDocker. If embeddedDocker is true (green) the commands are run inside the container, otherwise (blue), the commands are run locally.
 
 The script &quot;compileCcx3.sh&quot; requires the file &quot;ccx-212-patch.tgz&quot; that contains the built CalculiX code. In the local machine this file is located in the &quot;/lib&quot; directory and is copied from there into the &quot;utils&quot; directory of the workflow, where it is unzipped. Similarly, in the dockerized version the file is being copied from the &quot;/lib&quot; directory in the container. Therefore, in this example you will see how to move file &quot;ccx-212-patch.tgz&quot; into such location within the container.  Then, CalculiX is compiled in this script using the command &quot;make&quot;. The &quot;runUnical.sh&quot; script first converts the mesh from Salome to CalculiX format and then runs the preprocessing tool cgx by executing the binary files &quot;unical&quot; and &quot;cgx\_2.12&quot;, respectively. In the local machine the path to these files is added to the PATH environmental variable. On the other hand, we will copy these files to the &quot;/bin&quot; directory of the docker container, thus, their location will be included by default in the PATH variable. Finally, the compiled CalculiX is run in script &quot;runSim.sh&quot;. Note that in addition to copying these file into the container we will need to install the various libraries required for compiling and running CalculiX into the basic version of Ubuntu:14.04 that comes with the container.
+
+image::https://github.com/parallelworks/Dockerfiles/blob/master/Table4.png[Table4]
 
 **1. Prepare container**
 
