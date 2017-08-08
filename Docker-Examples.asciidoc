@@ -5,6 +5,7 @@ The purpose of this document is to show the step by step process of creating a d
 In this example we will run the bash script &quot;genAnimationElbow3D.sh&quot; inside a docker container. The documentation associated with this script along with the files and directories required by it can be downloaded from [https://github.com/parallelworks/blender](https://github.com/parallelworks/blender). If blender is properly installed on your local machine you should be able to run genAnimationElbow3D.sh on the terminal of your local machine by typing &quot;./genAnimationElbow3D.sh&quot; in the command line. In addition to blender, the code also runs some basic Linux commands, which can be found in any Ubuntu distribution, and the &quot;convert&quot; command, which is not as common.
 
 
+
 Therefore, we will start a docker container from an Ubuntu 14.04 version by running the command &quot;docker run -it -v \`pwd\`:/scratch -w /scratch ubuntu:14.04&quot;, where:
 
 - &quot;-it&quot; will open the container in interactive mode. This means you will have access to a terminal inside the container and will be able to make changes to it once at a time.
