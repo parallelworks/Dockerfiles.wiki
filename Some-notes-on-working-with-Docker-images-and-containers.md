@@ -82,7 +82,7 @@ You can use docker run and run your app on any machine with this command:
 docker run  username/repository:tag  
 ```
 
-**If the image isn’t available locally on the machine, Docker will pull it from the repository.**
+**If the image isn't available locally on the machine, Docker will pull it from the repository.**
 
 Running docker from the current directory
 -----------------------------------------
@@ -141,10 +141,38 @@ RUN useradd -ms /bin/bash  newuser
 USER newuser
 ```
 
-How do I move repositories among organization in Docker Hub?
-------------------------------------------------------------
+How do I move repositories among organization in Docker Hub?\[fn:3\]
+--------------------------------------------------------------------
 
-<https://success.docker.com/Cloud/Solve/How_do_I_move_repositories_among_organization_in_Docker_Hub%3F>
+If you want to move your repository among organizations, then you would need to do the following:
+
+1.  Pull your image
+
+    ``` example
+    docker pull <old-organization>/<repo-name>:<tag-name>   
+    ```
+
+2.  Set the new tag on an image
+
+    ``` example
+    docker tag <old-organization>/<repo-name>:<tag-name> <new-organization>/<repo-name>:<tag-name>
+    ```
+
+3.  Push the image on Docker Hub
+
+    ``` example
+    docker push <new-organization>/<repo-name>:<tag-name>   
+    ```
+
+4.  Remove the image from the host
+
+    ``` example
+    docker rmi <old-organization>/<repo-name>:<tag-name>    
+    ```
+
+    And also go to the Docker Hub and click on Delete Repository.
+
+Note: In order to remove an image from the host, please make sure that there are no containers actively based on it.
 
 Copy directory to other directory at Docker using ADD command[2]
 ----------------------------------------------------------------
