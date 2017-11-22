@@ -55,6 +55,23 @@ I often like to test a Dockerfile by trying the installation commands one by one
     ``` example
     docker build -t salome-ubuntu14 .    
     ```
+	
+	To push the image:
+-	After building the docker image sucessfully, tag it:
+    ``` example
+    docker tag salome-ubuntu14 parallelworks/salome:v8
+    ```
+-   Then push the image to docker hub:
+    ``` example
+    docker push parallelworks/salome:v8
+    ```
+
+Dockerfile for installing interactive programs
+-------------------------------------
+
+The linux command `extract` can help with this. See example in energyplusDockerfiles: <https://github.com/parallelworks/Dockerfiles/tree/master/energyplusDockerfiles>
+
+
 
 Adding user to docker container/image
 -------------------------------------
