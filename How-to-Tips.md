@@ -71,7 +71,13 @@ Dockerfile for installing interactive programs
 
 The linux command `extract` can help with this. See example in energyplusDockerfiles: <https://github.com/parallelworks/Dockerfiles/tree/master/energyplusDockerfiles>
 
-
+How to update PATH environment variable in Dockerfile? 
+-------------------------------------
+You can use Environment Replacement in your Dockerfile as follows:
+```
+ENV PATH="/opt/gtk/bin:${PATH}"
+```
+(from [[https://stackoverflow.com/questions/27093612/in-a-dockerfile-how-to-update-path-environment-variable]])
 
 Adding user to docker container/image
 -------------------------------------
