@@ -27,7 +27,7 @@ docker run username/repository:tag                   # Run image from a registry
 	2. Build a docker from a Dockerfile. In this method the commands for installing 
 	   software and making changes are put in a Dockerfile. And the docker image is 
 	   built via the =docker build= command (see Getting started from Docker Documentation:
-	   https://docs.docker.com/get-started/part2/#dockerfile).
+	   [[https://docs.docker.com/get-started/part2/#dockerfile]]).
 	I prefer the first method for debugging and testing, 
 	but this method is not easy to replicate because the steps for making a docker image 
 	are not easily retrievable. So, I usually start by the first method and open 
@@ -54,13 +54,12 @@ docker run username/repository:tag                   # Run image from a registry
 	  #+BEGIN_EXAMPLE
 	  docker build -t salome-ubuntu14 . 	  
 	  #+END_EXAMPLE
-        - To share your image on docker hub, follow the directions in https://docs.docker.com/get-started/part2/#share-your-image
-
+        - To share your image on docker hub, follow the directions in [[https://docs.docker.com/get-started/part2/#share-your-image]]
 
 *** Adding user to docker container/image
 	See example in salome Dockerfile 
 	Also see this:
-	https://stackoverflow.com/questions/27701930/add-user-to-docker-container
+	[[https://stackoverflow.com/questions/27701930/add-user-to-docker-container]]
 *** Good tutorials
 	- Getting started from Docker Documentation:
 	  [[https://docs.docker.com/get-started/]]
@@ -68,13 +67,13 @@ docker run username/repository:tag                   # Run image from a registry
 	  http://goinbigdata.com/docker-run-vs-cmd-vs-entrypoint/
 *** Some examples for running applications headless (using xvfb)
 	- docker-selenium-xvfb:
-	  https://github.com/sminnee/docker-selenium-xvfb
+	  [[https://github.com/sminnee/docker-selenium-xvfb]]
 	- docker-chrome-xvfb:
-	  https://github.com/kfatehi/docker-chrome-xvfb
+	  [[https://github.com/kfatehi/docker-chrome-xvfb]]
 	  Also see README in Docker Hub:
-	  https://github.com/kfatehi/docker-chrome-xvfb
+	  [[https://github.com/kfatehi/docker-chrome-xvfb]]
 	  and this article:
-	  https://www.theguild.nl/headless-cucumbers-and-capybaras-with-selenium-and-hudson/
+	  [[https://www.theguild.nl/headless-cucumbers-and-capybaras-with-selenium-and-hudson/]]
 	  
 *** Pulling  and running the image from the remote repository:
 	You can use docker run and run your app on any machine with this command:
@@ -100,19 +99,19 @@ docker run username/repository:tag                   # Run image from a registry
 *** Docker creates files as root in mounted volume
 	See these solutions: 
 
-	https://stackoverflow.com/questions/30052019/docker-creates-files-as-root-in-mounted-volume
+	[[https://stackoverflow.com/questions/30052019/docker-creates-files-as-root-in-mounted-volume]]
 
-	https://stackoverflow.com/questions/27925006/using-host-environment-variables-with-dockerfile
+	[[https://stackoverflow.com/questions/27925006/using-host-environment-variables-with-dockerfile]]
 
 	and 
 
-	https://github.com/moby/moby/issues/3206
+	[[https://github.com/moby/moby/issues/3206]]
 
 	These two files are mentioned as part of the solution in the previous link:
 
-	https://github.com/BD2KGenomics/cgl-docker-lib/blob/master/mutect/runtime/Dockerfile#L16
+	[[https://github.com/BD2KGenomics/cgl-docker-lib/blob/master/mutect/runtime/Dockerfile#L16]]
 
-	https://github.com/BD2KGenomics/cgl-docker-lib/blob/master/mutect/runtime/wrapper.sh#L5
+	[[https://github.com/BD2KGenomics/cgl-docker-lib/blob/master/mutect/runtime/wrapper.sh#L5]]
 
 	*This seems to be working fine:*
 	#+BEGIN_EXAMPLE
@@ -196,9 +195,9 @@ Note: In order to remove an image from the host, please make sure that there are
 	#+END_EXAMPLE
 *** Creating small dockers:
 	See this page:
-	https://www.ianlewis.org/en/creating-smaller-docker-images
+	[[https://www.ianlewis.org/en/creating-smaller-docker-images]]
 	and 
-	https://www.dajobe.org/blog/2015/04/18/making-debian-docker-images-smaller/
+	[[https://www.dajobe.org/blog/2015/04/18/making-debian-docker-images-smaller/]]
 	Some points:
 	- Use *one* =RUN= to prepare, configure, make, install and cleanup.
 	  This avoids making several docker layers.
@@ -208,7 +207,7 @@ Note: In order to remove an image from the host, please make sure that there are
 	Replace =source= with =.=
 
 ** Footnotes 
-[fn:1] https://docs.docker.com/get-started/part2/#recap-and-cheat-sheet-optional
+[fn:1] [[https://docs.docker.com/get-started/part2/#recap-and-cheat-sheet-optional]]
 
-[fn:2] https://stackoverflow.com/questions/26504846/copy-directory-to-other-directory-at-docker-using-add-command
+[fn:2] [[https://stackoverflow.com/questions/26504846/copy-directory-to-other-directory-at-docker-using-add-command]]
 
