@@ -54,6 +54,8 @@ docker run username/repository:tag                   # Run image from a registry
 	  #+BEGIN_EXAMPLE
 	  docker build -t salome-ubuntu14 . 	  
 	  #+END_EXAMPLE
+        - To share your image on docker hub, follow the directions in https://docs.docker.com/get-started/part2/#share-your-image
+
 
 *** Adding user to docker container/image
 	See example in salome Dockerfile 
